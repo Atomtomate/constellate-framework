@@ -57,8 +57,9 @@ not repeated here.
 - The importer interface comes before those two apps, since Music builds its artist, album and song
   importers on it. The owner reviews each before the next, and how the data is stored is designed
   after them (the owner, 2026-12-27).
-- The owner accepted the importer interface with its wording (2026-12-27). A change to either goes
-  back to them.
+- The importer interface is a design in work: the first real importers will change it, and each change
+  goes to the owner (the owner, 2026-12-27).
+- An app takes the framework in as a submodule pinned to a commit (the owner, 2026-12-27).
 - Every session here has the shared agents attached, without asking again (the owner, 2026-12-27).
 
 ## Where things are

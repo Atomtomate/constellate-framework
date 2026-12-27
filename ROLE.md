@@ -23,7 +23,11 @@ message broker its apps talk over. The sections are the
 ## Offers
 
 - [`Importer`](importer/src/main/kotlin/constellate/framework/Importer.kt), for an app that brings
-  things in from a source.
+  things in from a source. Its design is still in work.
+
+An app takes the framework in as a submodule `framework`, pinned to a commit, and fetches it without
+`--recursive`, since the agents inside are private. Its `settings.gradle.kts` says
+`includeBuild("framework")`, and a module is a dependency such as `constellate.framework:importer`.
 
 ## Uses
 
@@ -49,7 +53,7 @@ become shared code here.
 
 ## Open
 
-- How an app takes the framework in, and how the hub gets one version of what its apps share.
+- How the hub gets one version of what its apps share, when each app pins its own.
 - What the framework guarantees at each level of separation.
 - How closely it describes storage.
 - The exchange's open questions, which its page lists.
