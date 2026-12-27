@@ -32,15 +32,19 @@ private data class Message(val number: Long, val name: String, val birthday: Str
  */
 suspend fun follow(store: CalendarStore, broker: String): Unit = withContext(Dispatchers.IO) {
     while (true) {
-        try {
-            Nats.connect(broker).use { readAll(store, it) }
-        } catch (away: IOException) {
-            System.err.println("Calendar waits for the broker: $away")
-        } catch (refused: JetStreamApiException) {
-            if (refused.apiErrorCode != NO_SUCH_STREAM) throw refused
-            System.err.println("Calendar waits for People's stream")
-        }
+        readUntilLost(store, broker)
         delay(1.seconds)
+    }
+}
+
+private suspend fun readUntilLost(store: CalendarStore, broker: String) {
+    try {
+        Nats.connect(broker).use { readAll(store, it) }
+    } catch (away: IOException) {
+        System.err.println("Calendar waits for the broker: $away")
+    } catch (refused: JetStreamApiException) {
+        if (refused.apiErrorCode != NO_SUCH_STREAM) throw refused
+        System.err.println("Calendar waits for People's stream")
     }
 }
 

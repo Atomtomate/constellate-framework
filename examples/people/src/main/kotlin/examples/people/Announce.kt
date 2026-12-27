@@ -28,15 +28,19 @@ suspend fun announce(store: PeopleStore, broker: String): Unit = withContext(Dis
     // IllegalStateException, which the loop below does not take for a broker that is away.
     val options = Options.builder().server(broker).maxReconnects(-1).build()
     while (true) {
-        try {
-            Nats.connect(options).use { sendAll(store, it) }
-        } catch (away: IOException) {
-            System.err.println("People waits for the broker: $away")
-        } catch (refused: JetStreamApiException) {
-            // Another sender was faster. The next round compares what the broker has.
-            if (refused.apiErrorCode != NOT_THE_NEXT_NUMBER) throw refused
-        }
+        sendUntilLost(store, options)
         delay(1.seconds)
+    }
+}
+
+private suspend fun sendUntilLost(store: PeopleStore, options: Options) {
+    try {
+        Nats.connect(options).use { sendAll(store, it) }
+    } catch (away: IOException) {
+        System.err.println("People waits for the broker: $away")
+    } catch (refused: JetStreamApiException) {
+        // Another sender was faster. The next round compares what the broker has.
+        if (refused.apiErrorCode != NOT_THE_NEXT_NUMBER) throw refused
     }
 }
 
@@ -49,7 +53,8 @@ private suspend fun sendAll(store: PeopleStore, connection: Connection) {
     )
     var sent = stream.streamState.lastSequence
     if (sent > 0) {
-        val theirs = Json.decodeFromString<Change>(String(streams.getMessage(STREAM, sent).data!!))
+        val newest = checkNotNull(streams.getMessage(STREAM, sent).data) { "Change $sent is empty" }
+        val theirs = Json.decodeFromString<Change>(String(newest))
         val ours = store.changesAfter(sent - 1).firstOrNull()
         check(theirs == ours) { "The broker's change $sent is $theirs, and here it is $ours" }
     }

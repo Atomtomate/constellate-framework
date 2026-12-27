@@ -3,24 +3,32 @@ package examples.calendar
 import examples.people.PeopleStore
 import examples.people.announce
 import io.nats.client.Nats
+import io.nats.client.api.StreamConfiguration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.io.TempDir
+import java.io.File
 import java.net.ServerSocket
 import java.nio.file.Path
 import java.time.LocalDate
+import java.util.concurrent.TimeUnit
 import kotlin.io.path.copyTo
 import kotlin.io.path.div
+import kotlin.io.path.readText
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 private val MAY = LocalDate.of(1990, 5, 1)
@@ -36,9 +44,8 @@ class ExamplesTest {
     private var server: Process? = null
 
     private fun startBroker() {
-        val started = ProcessBuilder(
-            "nats-server", "-js", "-a", "127.0.0.1", "-p", "$port", "-sd", "$folder/nats",
-        ).redirectErrorStream(true).start()
+        val command = "nats-server -js -a 127.0.0.1 -p $port -sd".split(' ') + "$folder/nats"
+        val started = ProcessBuilder(command).redirectErrorStream(true).start()
         server = started
         check(started.inputReader().lineSequence().any { "Server is ready" in it })
     }
@@ -59,6 +66,19 @@ class ExamplesTest {
             block()
             coroutineContext.cancelChildren()
         }
+
+    /** An app as its user starts it, in a process of its own. Its output goes to `[file].log`. */
+    private fun start(app: String, file: Path): Process {
+        val java = "${System.getProperty("java.home")}/bin/java"
+        val classes = System.getProperty("java.class.path")
+        val process = ProcessBuilder(java, "-cp", classes, "examples.$app", "$file")
+        process.environment()["NATS_URL"] = broker
+        return process.redirectErrorStream(true).redirectOutput(File("$file.log")).start()
+    }
+
+    private suspend fun waitForFailure(log: Path) = withTimeout(10.seconds) {
+        while ("IllegalStateException" !in log.readText()) delay(100.milliseconds)
+    }
 
     /** The message is compared too, since a timeout is an IllegalStateException as well. */
     private suspend fun assertStops(message: String, app: suspend () -> Unit) {
@@ -153,19 +173,37 @@ class ExamplesTest {
     @Test
     fun `people announces its input even when that ends at once`() = runBlocking {
         startBroker()
-        val java = "${System.getProperty("java.home")}/bin/java"
-        val people = ProcessBuilder(
-            java, "-cp", System.getProperty("java.class.path"),
-            "examples.people.PeopleKt", "$folder/people.db",
-        )
-        people.environment()["NATS_URL"] = broker
-        val running = people.redirectError(ProcessBuilder.Redirect.INHERIT).start()
+        val people = start("people.PeopleKt", folder / "people.db")
         try {
-            running.outputWriter().use { it.write("Ada 1990-05-01\n") }
+            people.outputWriter().use { it.write("Ada 1990-05-01\n") }
             val calendar = CalendarStore(folder / "calendar.db")
             during({ follow(calendar, broker) }) { calendar.waitFor("Ada" to MAY) }
         } finally {
-            running.destroy()
+            people.destroy()
+        }
+    }
+
+    @Test
+    fun `an app goes on when its exchange fails`() = runBlocking {
+        startBroker()
+        val stray = """{"number": 7, "mark": "", "name": "Ada", "birthday": "$MAY"}"""
+        Nats.connect(broker).use {
+            val stream = StreamConfiguration.builder().name("PEOPLE").subjects("people.birthday")
+            it.jetStreamManagement().addStream(stream.build())
+            it.jetStream().publish("people.birthday", stray.toByteArray())
+        }
+        val people = start("people.PeopleKt", folder / "people.db")
+        val calendar = start("calendar.CalendarKt", folder / "calendar.db")
+        try {
+            waitForFailure(folder / "people.db.log")
+            waitForFailure(folder / "calendar.db.log")
+            people.outputWriter().use { it.write("Ben 1990-06-01\n") }
+            assertTrue(people.waitFor(10, TimeUnit.SECONDS))
+            assertEquals("Ben", PeopleStore(folder / "people.db").changesAfter(0).single().name)
+            assertFalse(calendar.waitFor(1, TimeUnit.SECONDS))
+        } finally {
+            people.destroy()
+            calendar.destroy()
         }
     }
 }

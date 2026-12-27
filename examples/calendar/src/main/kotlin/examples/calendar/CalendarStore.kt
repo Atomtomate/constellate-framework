@@ -3,7 +3,9 @@ package examples.calendar
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.nio.file.Path
+import java.sql.Connection
 import java.sql.DriverManager
+import java.sql.ResultSet
 import java.time.LocalDate
 
 /** Calendar's own file: the birthdays it knows, and the number of the last change it read. */
@@ -15,7 +17,7 @@ class CalendarStore(file: Path) {
             create table if not exists birthday (name text primary key, birthday text not null);
             create table if not exists last_read (number integer);
         """
-        DriverManager.getConnection(url).use { it.createStatement().executeUpdate(tables) }
+        DriverManager.getConnection(url).use { it.execute(tables) }
     }
 
     /** The birthdays by name. */
@@ -23,21 +25,23 @@ class CalendarStore(file: Path) {
         field = MutableStateFlow(readBirthdays())
 
     /** The number of the last change that was applied, or 0. */
-    fun lastRead(): Long = DriverManager.getConnection(url).use {
-        it.createStatement().executeQuery("select max(number) from last_read").getLong(1)
+    fun lastRead(): Long = DriverManager.getConnection(url).use { connection ->
+        connection.createStatement().use {
+            it.executeQuery("select coalesce(max(number), 0) from last_read").getLong(1)
+        }
     }
 
     /** Saves the birthday and the [number] of its change together. */
     fun applyChange(number: Long, name: String, birthday: LocalDate) {
         DriverManager.getConnection(url).use { connection ->
             connection.autoCommit = false
-            val insert =
-                connection.prepareStatement("insert or replace into birthday values (?, ?)")
-            insert.setString(1, name)
-            insert.setString(2, birthday.toString())
-            insert.executeUpdate()
-            connection.createStatement().executeUpdate("delete from last_read")
-            connection.createStatement().executeUpdate("insert into last_read values ($number)")
+            connection.prepareStatement("insert or replace into birthday values (?, ?)").use {
+                it.setString(1, name)
+                it.setString(2, birthday.toString())
+                it.executeUpdate()
+            }
+            connection.execute("delete from last_read")
+            connection.execute("insert into last_read values ($number)")
             connection.commit()
         }
         birthdays.value = readBirthdays()
@@ -45,12 +49,20 @@ class CalendarStore(file: Path) {
 
     private fun readBirthdays(): Map<String, LocalDate> =
         DriverManager.getConnection(url).use { connection ->
-            val rows = connection.createStatement()
-                .executeQuery("select * from birthday order by name")
-            buildMap {
-                while (rows.next()) {
-                    put(rows.getString("name"), LocalDate.parse(rows.getString("birthday")))
-                }
+            connection.createStatement().use {
+                it.executeQuery("select name, birthday from birthday order by name").toBirthdays()
             }
         }
+
+    private fun ResultSet.toBirthdays(): Map<String, LocalDate> = buildMap {
+        while (next()) {
+            val name: String = getString(1)
+            val birthday: String = getString(2)
+            put(name, LocalDate.parse(birthday))
+        }
+    }
+
+    private fun Connection.execute(sql: String) {
+        createStatement().use { it.executeUpdate(sql) }
+    }
 }

@@ -1,10 +1,14 @@
 package examples.people
 
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import java.nio.file.Path
+import java.sql.Connection
 import java.sql.DriverManager
+import java.sql.ResultSet
 import java.time.LocalDate
 
 /**
@@ -30,7 +34,9 @@ class PeopleStore(file: Path) {
                 birthday text not null
             );
         """
-        DriverManager.getConnection(url).use { it.createStatement().executeUpdate(tables) }
+        DriverManager.getConnection(url).use { connection ->
+            connection.createStatement().use { it.executeUpdate(tables) }
+        }
     }
 
     /** The number of the newest change, or 0. */
@@ -38,41 +44,47 @@ class PeopleStore(file: Path) {
         field = MutableStateFlow(readLastChange())
 
     /** Saves the birthday and its change together: neither is ever there alone. */
-    fun setBirthday(name: String, birthday: LocalDate) {
-        val inserts = listOf(
-            "insert or replace into person (name, birthday) values (?, ?)",
-            "insert into change (name, birthday) values (?, ?)",
-        )
+    suspend fun setBirthday(name: String, birthday: LocalDate) = withContext(Dispatchers.IO) {
         DriverManager.getConnection(url).use { connection ->
             connection.autoCommit = false
-            for (sql in inserts) {
-                val insert = connection.prepareStatement(sql)
-                insert.setString(1, name)
-                insert.setString(2, birthday.toString())
-                insert.executeUpdate()
+            val person = "insert or replace into person (name, birthday) values (?, ?)"
+            val change = "insert into change (name, birthday) values (?, ?)"
+            for (sql in listOf(person, change)) {
+                connection.insert(sql, name, birthday)
             }
             connection.commit()
         }
         lastChange.value = readLastChange()
     }
 
+    private fun Connection.insert(sql: String, name: String, birthday: LocalDate) {
+        prepareStatement(sql).use { insert ->
+            insert.setString(1, name)
+            insert.setString(2, birthday.toString())
+            insert.executeUpdate()
+        }
+    }
+
     /** The changes after [number], oldest first. */
-    fun changesAfter(number: Long): List<Change> =
-        DriverManager.getConnection(url).use { connection ->
-            val query = connection.prepareStatement(
-                "select number, mark, name, birthday from change where number > ? order by number",
-            )
-            query.setLong(1, number)
-            val rows = query.executeQuery()
-            buildList {
-                while (rows.next()) {
-                    val (mark, name, birthday) = (2..4).map(rows::getString)
-                    add(Change(rows.getLong(1), mark, name, birthday))
-                }
+    fun changesAfter(number: Long): List<Change> {
+        val sql = "select number, mark, name, birthday from change where number > ? order by number"
+        return DriverManager.getConnection(url).use { connection ->
+            connection.prepareStatement(sql).use { query ->
+                query.setLong(1, number)
+                query.executeQuery().toChanges()
             }
         }
+    }
 
-    private fun readLastChange(): Long = DriverManager.getConnection(url).use {
-        it.createStatement().executeQuery("select max(number) from change").getLong(1)
+    private fun ResultSet.toChanges(): List<Change> = buildList {
+        while (next()) {
+            add(Change(getLong(1), getString(2), getString(3), getString(4)))
+        }
+    }
+
+    private fun readLastChange(): Long = DriverManager.getConnection(url).use { connection ->
+        connection.createStatement().use {
+            it.executeQuery("select coalesce(max(number), 0) from change").getLong(1)
+        }
     }
 }

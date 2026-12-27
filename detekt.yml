@@ -1,0 +1,18 @@
+# What differs from detekt's defaults: the settings of the agents' `coding/kotlin.md`.
+complexity:
+  NestedBlockDepth:
+    allowedDepth: 2 # A third level fails, but none is counted inside `withContext { }`.
+  CognitiveComplexMethod:
+    active: true
+  TooManyFunctions:
+    active: false
+coroutines:
+  InjectDispatcher:
+    active: false
+  SuspendFunSwallowedCancellation:
+    active: true
+style:
+  MagicNumber:
+    active: false
+  ReturnCount:
+    active: false
