@@ -54,12 +54,13 @@ not repeated here.
 - The first piece is two small apps that talk over a real broker, one of which misses changes and
   catches up. They stay under `examples/`, with short documentation that a later session can learn
   from (the owner, 2026-12-27).
+- In them, the app that announces changes keeps its own numbered list of them, so that a crash before
+  the announcement loses nothing (the owner, 2026-12-27).
 - The importer interface comes before those two apps, since Music builds its artist, album and song
   importers on it. The owner reviews each before the next, and how the data is stored is designed
   after them (the owner, 2026-12-27).
 - The importer interface is a design in work: the first real importers will change it, and each
   change goes to the owner (the owner, 2026-12-27).
-- An app takes the framework in as a submodule pinned to a commit (the owner, 2026-12-27).
 - Every session here has the shared agents attached, without asking again (the owner, 2026-12-27).
 
 ## Where things are
@@ -68,6 +69,7 @@ not repeated here.
 |---|---|
 | `ROLE.md` | What this project holds, and what it leaves to the others. |
 | `importer/` | `Importer`, the contract between whatever brings things in from a source and the app that uses it. |
+| `examples/` | Two small apps over a real broker, one of which catches up: [`examples/README.md`](examples/README.md). |
 | `scripts/` | The checks, and what makes a checkout ready: [`scripts/README.md`](scripts/README.md). |
 | `docs/friction/` | One note per time the way of working failed an agent. |
 | `.claude/agents/` | The shared agents, a submodule. Changed in `Atomtomate/agents`, never here. |

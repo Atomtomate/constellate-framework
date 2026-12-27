@@ -47,13 +47,14 @@ Nothing of another project.
 
 ## Follows
 
-Follows the shared design up to change 2, which asks nothing of this project. Change 3 waits for the
-knowledge base: the list of things without a permanent id, and the sync that fills it in, may then
-become shared code here.
+Follows the shared design up to change 4.
 
 ## Open
 
 - How the hub gets one version of what its apps share, when each app pins its own.
+- Whether the list of things without a permanent id, and the sync that fills it in (change 3), become
+  shared code here. That waits for the knowledge base.
+- Whether an app on another Kotlin version than the framework's can take it in.
 - What the framework guarantees at each level of separation.
 - How closely it describes storage.
 - The exchange's open questions, which its page lists.

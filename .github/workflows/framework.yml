@@ -34,4 +34,9 @@ jobs:
           java-version: "21"
           cache: gradle
 
+      # The examples' tests start a real broker.
+      - run: |
+          go install github.com/nats-io/nats-server/v2@v2.15.4
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
       - run: ./gradlew build
