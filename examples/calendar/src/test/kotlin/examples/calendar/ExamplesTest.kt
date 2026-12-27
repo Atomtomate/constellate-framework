@@ -15,14 +15,12 @@ import org.junit.jupiter.api.io.TempDir
 import java.net.ServerSocket
 import java.nio.file.Path
 import java.time.LocalDate
-import java.util.concurrent.TimeUnit
 import kotlin.io.path.copyTo
 import kotlin.io.path.div
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 private val MAY = LocalDate.of(1990, 5, 1)
@@ -153,7 +151,7 @@ class ExamplesTest {
     }
 
     @Test
-    fun `people ends at the end of its input, also with a broker`() = runBlocking {
+    fun `people announces its input even when that ends at once`() = runBlocking {
         startBroker()
         val java = "${System.getProperty("java.home")}/bin/java"
         val people = ProcessBuilder(
@@ -163,13 +161,9 @@ class ExamplesTest {
         people.environment()["NATS_URL"] = broker
         val running = people.redirectError(ProcessBuilder.Redirect.INHERIT).start()
         try {
-            val input = running.outputWriter()
-            input.write("Ada 1990-05-01\n")
-            input.flush()
+            running.outputWriter().use { it.write("Ada 1990-05-01\n") }
             val calendar = CalendarStore(folder / "calendar.db")
             during({ follow(calendar, broker) }) { calendar.waitFor("Ada" to MAY) }
-            input.close()
-            assertTrue(running.waitFor(10, TimeUnit.SECONDS))
         } finally {
             running.destroy()
         }

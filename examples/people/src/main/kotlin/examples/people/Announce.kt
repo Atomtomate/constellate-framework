@@ -55,7 +55,6 @@ private suspend fun sendAll(store: PeopleStore, connection: Connection) {
     }
     store.lastChange.collect {
         for (change in store.changesAfter(sent)) {
-            // The broker takes change n only as message n, so it can hold none twice.
             connection.jetStream().publish(
                 SUBJECT,
                 Json.encodeToString(change).toByteArray(),

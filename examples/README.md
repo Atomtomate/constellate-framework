@@ -12,8 +12,7 @@ it, but do not depend on it.
 broker (NATS with JetStream) takes change n only as message n of the stream, so both count alike.
 
 - `people` does not note what it has sent. It asks the broker for its last number, compares that
-  message with its own change of that number, and sends what comes after. A random mark in each
-  change tells apart two lists that went on from the same copy.
+  message, random mark included, with its own change of that number, and sends what comes after.
 - `calendar` saves the last number together with the birthday, and reads on from there.
 
 The message, on the subject `people.birthday`, is this trial's own:
@@ -59,7 +58,7 @@ Without `NATS_URL` an app stays alone. The tests need `nats-server` on the `PATH
 | Trap | Here |
 |---|---|
 | Saved, but not announced | Covered: sent after the restart |
-| A reader was down, or is new | Covered: reads on from its number, or from 1, as long as the stream keeps every message |
+| A reader was down, or is new | Covered: reads on from its number, or from 1. The stream has no limits |
 | A store restored from a backup | `people`: noticed at the next connection, and it stops announcing. `calendar`: by the design it reads again from its older number; not tested |
 | A reader stuck on one message | A message it cannot read stops `calendar`'s reading with an error; nobody is told |
 | Two changes to one thing at once | Not covered: only `people` changes a birthday |
