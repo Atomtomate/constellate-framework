@@ -3,8 +3,8 @@ package examples.calendar
 import examples.people.PeopleStore
 import examples.people.announce
 import io.nats.client.Nats
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -15,12 +15,14 @@ import org.junit.jupiter.api.io.TempDir
 import java.net.ServerSocket
 import java.nio.file.Path
 import java.time.LocalDate
+import java.util.concurrent.TimeUnit
 import kotlin.io.path.copyTo
 import kotlin.io.path.div
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 private val MAY = LocalDate.of(1990, 5, 1)
@@ -36,11 +38,11 @@ class ExamplesTest {
     private var server: Process? = null
 
     private fun startBroker() {
-        val command = "nats-server -js -a 127.0.0.1 -p $port -sd $folder/nats"
-        server = ProcessBuilder(command.split(' '))
-            .redirectErrorStream(true)
-            .start()
-        check(server!!.inputReader().lineSequence().any { "Server is ready" in it })
+        val started = ProcessBuilder(
+            "nats-server", "-js", "-a", "127.0.0.1", "-p", "$port", "-sd", "$folder/nats",
+        ).redirectErrorStream(true).start()
+        server = started
+        check(started.inputReader().lineSequence().any { "Server is ready" in it })
     }
 
     @AfterEach
@@ -55,9 +57,9 @@ class ExamplesTest {
     /** Runs the [apps] while [block] does, then stops them as a crash would: without a goodbye. */
     private suspend fun during(vararg apps: suspend () -> Unit, block: suspend () -> Unit) =
         coroutineScope {
-            val running = apps.map { launch(start = CoroutineStart.UNDISPATCHED) { it() } }
+            for (app in apps) launch(Dispatchers.IO) { app() }
             block()
-            running.forEach { it.cancelAndJoin() }
+            coroutineContext.cancelChildren()
         }
 
     /** The message is compared too, since a timeout is an IllegalStateException as well. */
@@ -148,5 +150,28 @@ class ExamplesTest {
         Nats.connect(broker).use { it.jetStream().publish("people.birthday", stray.toByteArray()) }
 
         assertStops("Message 2 says it is change 1") { follow(calendar, broker) }
+    }
+
+    @Test
+    fun `people ends at the end of its input, also with a broker`() = runBlocking {
+        startBroker()
+        val java = "${System.getProperty("java.home")}/bin/java"
+        val people = ProcessBuilder(
+            java, "-cp", System.getProperty("java.class.path"),
+            "examples.people.PeopleKt", "$folder/people.db",
+        )
+        people.environment()["NATS_URL"] = broker
+        val running = people.redirectError(ProcessBuilder.Redirect.INHERIT).start()
+        try {
+            val input = running.outputWriter()
+            input.write("Ada 1990-05-01\n")
+            input.flush()
+            val calendar = CalendarStore(folder / "calendar.db")
+            during({ follow(calendar, broker) }) { calendar.waitFor("Ada" to MAY) }
+            input.close()
+            assertTrue(running.waitFor(10, TimeUnit.SECONDS))
+        } finally {
+            running.destroy()
+        }
     }
 }
