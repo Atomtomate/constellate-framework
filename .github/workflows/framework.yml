@@ -1,6 +1,6 @@
 name: Framework
 
-# The framework's build and tests. A change to documents or scripts alone does not start it.
+# Builds the framework. A change to documents or scripts alone does not start it.
 
 on:
   pull_request:
@@ -34,4 +34,4 @@ jobs:
           java-version: "21"
           cache: gradle
 
-      - run: ./gradlew test
+      - run: ./gradlew build

@@ -9,7 +9,8 @@ message broker its apps talk over. The sections are the
 
 - The common app structure: four places (message, database, core logic, UI) under three levels of
   separation (modules, coroutines, threads).
-- The code every app would otherwise write again: the importers' base first, then the broker code.
+- The code every app would otherwise write again: the importers' contract first, then the broker
+  code.
 - The working out of the exchange, by trials whose results are proposed to the shared design.
 
 ## Leaves to others
@@ -22,7 +23,7 @@ message broker its apps talk over. The sections are the
 ## Offers
 
 - [`Importer`](importer/src/main/kotlin/constellate/framework/Importer.kt), for an app that brings
-  things in from a source. The owner has not reviewed it yet, and it may change.
+  things in from a source.
 
 ## Uses
 

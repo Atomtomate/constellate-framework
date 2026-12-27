@@ -84,7 +84,7 @@ None yet.
 `python scripts/gates.py` runs the checks of `record.yml`; the commit hook runs it too. Each script's
 job is in [`scripts/README.md`](../scripts/README.md).
 
-The code is Kotlin on a JDK 21. `./gradlew test` builds and tests it. It is not in `gates.py`, so that
+The code is Kotlin on a JDK 21. `./gradlew build` builds it. It is not in `gates.py`, so that
 a commit does not wait for it; `framework.yml` runs it on GitHub.
 
 ## The running stack, and walking the product

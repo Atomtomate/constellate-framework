@@ -1,52 +1,26 @@
 package constellate.framework
 
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
 
-/** What came of asking a source for one thing. */
-sealed interface Reading<out Item> {
-    /** Everything the source has. Only here does something absent from [item] count as gone. */
-    data class Complete<out Item>(val item: Item) : Reading<Item>
-
-    /** A part of what the source has. [missing] says, for a person, what was not read. */
-    data class Partial<out Item>(val item: Item, val missing: String) : Reading<Item>
-
-    /** Nothing can be read until a person has answered [question]. */
-    data class Undecided(val question: String) : Reading<Nothing>
-
-    /** The source gave no answer that could be used. Asking again later may help. */
-    data class Failed(val error: Exception) : Reading<Nothing>
-}
-
-/** The thing that was asked for, and what came of it. */
-data class Imported<out Key, out Item>(val key: Key, val reading: Reading<Item>)
-
-/**
- * Brings things of one kind in from a source, one at a time.
- *
- * An importer of a larger thing can call [read] of the importers of its parts.
- */
-abstract class Importer<Key, Item> {
-    /** Asks the source for one thing with all its parts, and stores nothing. May throw. */
-    abstract suspend fun read(key: Key): Reading<Item>
+/** Brings things in from one source, in its own way. */
+abstract class Importer<out T : Item> {
+    /** Whether [uri] looks like one of this importer's. Asks no one. */
+    abstract fun accepts(uri: String): Boolean
 
     /**
-     * Reads each of [keys] and hands it to the collector, which stores it. The next one is read
-     * once the collector is done, so nothing is stored while the source is asked.
+     * What [uri] names, then everything the source has that belongs to it.
      *
-     * A read that throws is [Reading.Failed] and the run goes on; a collector that throws ends it.
-     * To resume, run again with the keys that were not stored. Two runs at once do not know of each
-     * other; an app that must not have them starts them one after the other.
+     * Throws [NotFound] when the source has no such thing, and anything else when not all of it
+     * could be read. What came before a failure is good to keep.
      */
-    fun run(keys: Set<Key>): Flow<Imported<Key, Item>> = flow {
-        for (key in keys) emit(Imported(key, readOrFailure(key)))
-    }
-
-    private suspend fun readOrFailure(key: Key): Reading<Item> =
-        try {
-            read(key)
-        } catch (error: Exception) {
-            // A timeout inside `read` counts too. A run that was itself cancelled ends at `emit`.
-            Reading.Failed(error)
-        }
+    abstract fun import(uri: String): Flow<T>
 }
+
+/** One imported thing. Equal to another when the source says the same of both. */
+interface Item {
+    /** Its one lasting address, unique across all sources, whichever address led to it. */
+    val uri: String
+}
+
+/** The source has nothing at [uri]. */
+class NotFound(val uri: String) : Exception("Nothing at $uri")
