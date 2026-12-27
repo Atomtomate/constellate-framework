@@ -3,7 +3,7 @@
 The app framework and shared library of
 [Constellate](https://github.com/Atomtomate/constellate), its owner's collection of separate apps,
 and the design of the broker they talk over. What belongs here and what does not is in
-[`ROLE.md`](ROLE.md), which every session reads. What there is so far: the importer.
+[`ROLE.md`](ROLE.md), which every session reads.
 
 ## Nothing private in here
 
