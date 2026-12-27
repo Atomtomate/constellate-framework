@@ -16,13 +16,12 @@ message broker its apps talk over. The sections are the
 
 - What binds every project, and the message specs once there are any: Constellate's shared design.
 - An app's rules and data, and whether it uses the framework at all: the app.
-- Running the broker: whoever runs the server. This project says what is needed.
+- Running the broker: the session for the owner's server and PC. This project says what is needed.
 - The one health answer and the application that shows it: open in the shared design.
 
 ## Offers
 
-Nothing yet. Until the shared design is accepted, whatever is here is a trial, and no other project
-builds on it.
+Nothing yet.
 
 ## Uses
 
