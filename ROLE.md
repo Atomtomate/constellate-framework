@@ -51,6 +51,7 @@ Follows the shared design up to change 4.
 
 ## Open
 
+- How the hub gets one version of what its apps share, when each app pins its own.
 - Whether the list of things without a permanent id, and the sync that fills it in (change 3), become
   shared code here. That waits for the knowledge base.
 - Whether an app on another Kotlin version than the framework's can take it in.

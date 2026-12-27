@@ -85,25 +85,13 @@ class ExamplesTest {
     }
 
     @Test
-    fun `a change saved before a crash is announced after the restart`() = runBlocking {
+    fun `changes saved before a crash are sent after it, by two senders but once`() = runBlocking {
         startBroker()
         val calendar = CalendarStore(folder / "calendar.db")
-        PeopleStore(folder / "people.db").setBirthday("Ada", MAY)
+        val crashed = PeopleStore(folder / "people.db")
+        repeat(50) { crashed.setBirthday("Ada", MAY.plusDays(it.toLong())) }
 
-        val restarted = PeopleStore(folder / "people.db")
-
-        during({ announce(restarted, broker) }, { follow(calendar, broker) }) {
-            calendar.waitFor("Ada" to MAY)
-        }
-    }
-
-    @Test
-    fun `two senders of one list leave each change at the broker once`() = runBlocking {
-        startBroker()
-        val calendar = CalendarStore(folder / "calendar.db")
         val people = PeopleStore(folder / "people.db")
-        repeat(50) { people.setBirthday("Ada", MAY.plusDays(it.toLong())) }
-
         val sender = suspend { announce(people, broker) }
         during(sender, sender, { follow(calendar, broker) }) {
             calendar.waitFor("Ada" to MAY.plusDays(49))
@@ -142,7 +130,7 @@ class ExamplesTest {
         }
 
         val restored = PeopleStore(folder / "copy.db")
-        restored.setBirthday("Ben", MAY)
+        restored.setBirthday("Ada", JUNE)
 
         assertStops("The broker's change 2 is") { announce(restored, broker) }
     }

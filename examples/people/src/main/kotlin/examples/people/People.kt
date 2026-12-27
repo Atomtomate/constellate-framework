@@ -26,9 +26,12 @@ private const val STREAM = "PEOPLE"
 private const val SUBJECT = "people.birthday"
 private const val NOT_THE_NEXT_NUMBER = 10071
 
-/** A birthday that was set, with its place in the list of all changes. */
+/**
+ * A birthday that was set, with its place in the list of all changes. The [mark] is random, so a
+ * list that went on from an older copy differs from the first even where the birthdays are alike.
+ */
 @Serializable
-data class Change(val number: Long, val name: String, val birthday: String)
+data class Change(val number: Long, val mark: String, val name: String, val birthday: String)
 
 /** People's own file: the birthdays, and the numbered list of every change to them. */
 class PeopleStore(file: Path) {
@@ -46,7 +49,9 @@ class PeopleStore(file: Path) {
             // SQLite numbers the rows 1, 2, 3 without gaps, as long as none is deleted.
             it.createStatement().executeUpdate(
                 "create table if not exists change " +
-                    "(number integer primary key, name text not null, birthday text not null)"
+                    "(number integer primary key, " +
+                    "mark text not null default (hex(randomblob(16))), " +
+                    "name text not null, birthday text not null)"
             )
         }
         last = MutableStateFlow(changesAfter(0).lastOrNull()?.number ?: 0)
@@ -76,13 +81,15 @@ class PeopleStore(file: Path) {
         DriverManager.getConnection(url).use { connection ->
             val rows = connection
                 .prepareStatement(
-                    "select number, name, birthday from change where number > ? order by number"
+                    "select number, mark, name, birthday from change " +
+                        "where number > ? order by number"
                 )
                 .apply { setLong(1, number) }
                 .executeQuery()
             buildList {
                 while (rows.next()) {
-                    add(Change(rows.getLong(1), rows.getString(2), rows.getString(3)))
+                    val (mark, name, birthday) = (2..4).map(rows::getString)
+                    add(Change(rows.getLong(1), mark, name, birthday))
                 }
             }
         }

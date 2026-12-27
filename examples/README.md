@@ -8,15 +8,16 @@ framework's broker code, and no app builds on it.
 
 ## The idea: one number
 
-`people` saves a birthday and an entry in its numbered list of changes in one transaction. The broker
-(NATS with JetStream) takes change n only as message n of the stream, so both count alike.
+`people` saves a birthday and an entry in its numbered list of changes in one transaction. The
+broker (NATS with JetStream) takes change n only as message n of the stream, so both count alike.
 
 - `people` does not note what it has sent. It asks the broker for its last number, compares that
-  message with its own change of that number, and sends what comes after.
+  message with its own change of that number, and sends what comes after. A random mark in each
+  change tells apart two lists that went on from the same copy.
 - `calendar` saves the last number together with the birthday, and reads on from there.
 
 The message, on the subject `people.birthday`, is this trial's own:
-`{"number": 3, "name": "Ada", "birthday": "1990-05-01"}`
+`{"number": 3, "mark": "9F2C…", "name": "Ada", "birthday": "1990-05-01"}`
 
 ## Run it
 
@@ -46,5 +47,4 @@ The tests need `nats-server` on the `PATH`: `./gradlew :examples:calendar:test`.
 - The one number needs a single writer per stream and a list without gaps. A Postgres sequence
   leaves gaps.
 - Retry only the refusal that is expected. A loop that retried every one hid a wrong setting.
-- After a lost connection the client's reader stays silent for long, so `calendar` starts a new one.
-- In Kotlin a timeout is an `IllegalStateException`: a test for one must look at its message.
+- What the client and Kotlin do unexpectedly stands as a comment at the line it concerns.

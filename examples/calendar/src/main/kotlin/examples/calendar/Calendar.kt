@@ -25,6 +25,8 @@ import kotlin.time.Duration.Companion.seconds
 private const val STREAM = "PEOPLE"
 private const val NO_SUCH_STREAM = 10059
 
+private val json = Json { ignoreUnknownKeys = true }
+
 @Serializable
 private data class Message(val number: Long, val name: String, val birthday: String)
 
@@ -113,7 +115,7 @@ private suspend fun readAll(store: CalendarStore, connection: Connection) {
         // A reader that lived through a lost connection stays silent long after the broker is back.
         while (connection.status == Connection.Status.CONNECTED) {
             val message = runInterruptible { messages.nextMessage(1000) } ?: continue
-            val change = Json.decodeFromString<Message>(String(message.data))
+            val change = json.decodeFromString<Message>(String(message.data))
             val place = message.metaData().streamSequence()
             check(change.number == place) { "Message $place says it is change ${change.number}" }
             store.apply(change.number, change.name, LocalDate.parse(change.birthday))
