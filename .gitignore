@@ -16,3 +16,8 @@ Thumbs.db
 __pycache__/
 # Working files of a session: a review report, a plan. What matters goes into the pull request.
 .work/
+
+# What Gradle and the Kotlin compiler leave behind.
+.gradle/
+.kotlin/
+build/

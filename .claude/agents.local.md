@@ -6,8 +6,8 @@ plan fills it; an agent that needs it reports that instead of inventing an answe
 
 ## File ownership
 
-Not yet: there is no code, and the first piece's plan draws the map. `scripts/`, `.githooks/`,
-`.github/`, the documents and this file belong to the session, never to a specialist.
+Not yet: so far the session has written the code itself. `scripts/`, `.githooks/`, `.github/`, the
+documents and this file belong to the session, never to a specialist.
 
 ## The contract, and the order
 
@@ -15,7 +15,7 @@ Not yet. The format of a message spec is open in the shared design, and the spec
 
 ## The architecture standard
 
-Not yet. Until the first piece writes one, read the imports.
+Not yet. Until the owner has settled one, read the imports.
 
 ## Where direction and the record live
 
@@ -81,8 +81,11 @@ None yet.
 
 ## Toolchain
 
-`python scripts/gates.py` runs what the build runs; the commit hook runs it too. Each script's job is
-in [`scripts/README.md`](../scripts/README.md). The language and build of the code: not yet.
+`python scripts/gates.py` runs the checks of `record.yml`; the commit hook runs it too. Each script's
+job is in [`scripts/README.md`](../scripts/README.md).
+
+The code is Kotlin on a JDK 21. `./gradlew build` builds it. It is not in `gates.py`, so that
+a commit does not wait for it; `framework.yml` runs it on GitHub.
 
 ## The running stack, and walking the product
 

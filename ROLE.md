@@ -9,7 +9,8 @@ message broker its apps talk over. The sections are the
 
 - The common app structure: four places (message, database, core logic, UI) under three levels of
   separation (modules, coroutines, threads).
-- The code every app would otherwise write again, the broker code first.
+- The code every app would otherwise write again: the importers' contract first, then the broker
+  code.
 - The working out of the exchange, by trials whose results are proposed to the shared design.
 
 ## Leaves to others
@@ -21,7 +22,12 @@ message broker its apps talk over. The sections are the
 
 ## Offers
 
-Nothing yet.
+- [`Importer`](importer/src/main/kotlin/constellate/framework/Importer.kt), for an app that brings
+  things in from a source. Its design is still in work.
+
+An app takes the framework in as a submodule `framework`, pinned to a commit, and fetches it without
+`--recursive`, since the agents inside are private. Its `settings.gradle.kts` says
+`includeBuild("framework")`, and a module is a dependency such as `constellate.framework:importer`.
 
 ## Uses
 
@@ -41,11 +47,13 @@ Nothing of another project.
 
 ## Follows
 
-Follows the shared design up to change 1.
+Follows the shared design up to change 2, which asks nothing of this project. Change 3 waits for the
+knowledge base: the list of things without a permanent id, and the sync that fills it in, may then
+become shared code here.
 
 ## Open
 
-- How an app takes the framework in, and how the hub gets one version of what its apps share.
+- How the hub gets one version of what its apps share, when each app pins its own.
 - What the framework guarantees at each level of separation.
 - How closely it describes storage.
 - The exchange's open questions, which its page lists.
