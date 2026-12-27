@@ -42,7 +42,9 @@ Nothing of another project.
 
 ## Follows
 
-Follows the shared design up to change 1.
+Follows the shared design up to change 2, which asks nothing of this project. Change 3 waits for the
+knowledge base: the list of things without a permanent id, and the sync that fills it in, may then
+become shared code here.
 
 ## Open
 
