@@ -28,15 +28,19 @@ suspend fun announce(store: PeopleStore, broker: String): Unit = withContext(Dis
     // IllegalStateException, which the loop below does not take for a broker that is away.
     val options = Options.builder().server(broker).maxReconnects(-1).build()
     while (true) {
-        try {
-            Nats.connect(options).use { sendAll(store, it) }
-        } catch (away: IOException) {
-            System.err.println("People waits for the broker: $away")
-        } catch (refused: JetStreamApiException) {
-            // Another sender was faster. The next round compares what the broker has.
-            if (refused.apiErrorCode != NOT_THE_NEXT_NUMBER) throw refused
-        }
+        sendUntilLost(store, options)
         delay(1.seconds)
+    }
+}
+
+private suspend fun sendUntilLost(store: PeopleStore, options: Options) {
+    try {
+        Nats.connect(options).use { sendAll(store, it) }
+    } catch (away: IOException) {
+        System.err.println("People waits for the broker: $away")
+    } catch (refused: JetStreamApiException) {
+        // Another sender was faster. The next round compares what the broker has.
+        if (refused.apiErrorCode != NOT_THE_NEXT_NUMBER) throw refused
     }
 }
 

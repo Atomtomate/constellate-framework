@@ -3,6 +3,7 @@ package constellate.framework
 import kotlinx.coroutines.flow.Flow
 
 /** Brings things in from one source, in its own way. */
+@Suppress("AbstractClassCanBeInterface") // The owner accepted this shape.
 public abstract class Importer<out T : Item> {
     /** Whether [uri] looks like one of this importer's. Asks no one. */
     public abstract fun accepts(uri: String): Boolean

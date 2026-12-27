@@ -56,7 +56,9 @@ class CalendarStore(file: Path) {
 
     private fun ResultSet.toBirthdays(): Map<String, LocalDate> = buildMap {
         while (next()) {
-            put(getString(1), LocalDate.parse(getString(2)))
+            val name: String = getString(1)
+            val birthday: String = getString(2)
+            put(name, LocalDate.parse(birthday))
         }
     }
 

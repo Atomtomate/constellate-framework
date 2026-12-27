@@ -91,8 +91,9 @@ wait for it; `framework.yml` runs it on GitHub.
 
 Where this project departs from the agents' [`kotlin.md`](agents/coding/kotlin.md):
 
-- The wait for a broker that is away has no last try, since an app runs without one. Every other
-  failure still fails at once.
+- An app runs without a broker, so three waits have no last try: for a broker that is away, for a
+  stream nobody made yet (10059), and after another sender was faster (10071). Every other failure
+  still fails at once.
 - The tests start `nats-server` themselves instead of through Testcontainers, which needs Docker.
 
 ## The running stack, and walking the product

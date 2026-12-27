@@ -1,7 +1,7 @@
 # What differs from detekt's defaults: the settings of the agents' `coding/kotlin.md`.
 complexity:
   NestedBlockDepth:
-    allowedDepth: 2 # A third level fails.
+    allowedDepth: 2 # A third level fails, but none is counted inside `withContext { }`.
   CognitiveComplexMethod:
     active: true
   TooManyFunctions:
@@ -12,8 +12,6 @@ coroutines:
   SuspendFunSwallowedCancellation:
     active: true
 style:
-  AbstractClassCanBeInterface:
-    active: false # `Importer` has the shape the owner accepted.
   MagicNumber:
     active: false
   ReturnCount:
