@@ -21,7 +21,8 @@ message broker its apps talk over. The sections are the
 
 ## Offers
 
-Nothing yet.
+- [`Importer`](importer/src/main/kotlin/constellate/framework/Importer.kt), for an app that brings
+  things in from a source. The owner has not reviewed it yet, and it may change.
 
 ## Uses
 

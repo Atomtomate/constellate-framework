@@ -1,0 +1,37 @@
+name: Framework
+
+# The framework's build and tests. A change to documents or scripts alone does not start it.
+
+on:
+  pull_request:
+    paths-ignore:
+      - "**.md"
+      - "scripts/**"
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "scripts/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Each merge to main is the only run that will ever vouch for it, so none is cancelled there.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  framework:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - run: ./gradlew test
