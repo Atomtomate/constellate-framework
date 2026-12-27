@@ -12,4 +12,6 @@ They run on a bare Python 3.11 or newer, with nothing to install, and start git 
 | `check_pr.py` | Does a pull request marked ready go into `main`, wait on nothing, and name the commit that was reviewed, with no code changed after it? | The build |
 | `review_briefs.py` | Prints the brief for `pr-review`, and says when the agents are out of date. | The session, once per pull request |
 
-Taken from `Atomtomate/constellate-music` at `a7b70b5`, which took them from Events.
+Copied from `Atomtomate/constellate-music` at `a7b70b5`, which took them from Events. Only the
+repository's name differs. They stay copies, changed nowhere but in that name, until the projects
+have one place to share them; so a fix belongs in all of them.

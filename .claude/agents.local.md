@@ -32,7 +32,8 @@ Where the manual names a file or script that is not here:
 | a review report in `docs/reviews/` | `.work/review.md`, which git ignores |
 | `open_work.py` | `git log origin/main`, and `gh api` for the open pull requests |
 | `worktree_status.py`, `close_report.py`, `check_board.py` | nothing; `git status` before the turn ends |
-| a roadmap, open questions, ADRs, boards | none yet |
+| open questions | "Open" in [`ROLE.md`](../ROLE.md#open) |
+| a roadmap, ADRs, boards | none yet |
 
 A decision that touches the shared design goes to Constellate's coordinator, by the way the root
 `CLAUDE.md` names. A change to the agents goes to the agents' coordinator.

@@ -28,12 +28,10 @@ written as the decision and its date, never in their own sentences.
 - **Every pull request gets its `pr-review` pass**, by the manual's
   [rules](.claude/agents/CLAUDE.md#the-two-families). Its brief is the output of
   `python scripts/review_briefs.py` and nothing else. Say what was dismissed and why.
-- **Ready means** green, going into `main`, waiting on nothing ("merge after #N"), and reviewed. The
-  Review section opens "Reviewed at `<commit>`", or "Reviewed at `<commit>`, folded at `<commit>`"
-  where findings were fixed. `scripts/check_pr.py` holds a ready pull request to this and lets a
-  draft pass, so merge only once the run that the ready mark starts is green and its last line says
-  "ready". It would also accept "Not run: <why>" for documents alone; the owner has exempted
-  nothing here, so that is not used.
+- **Ready means** green, going into `main`, waiting on nothing ("merge after #N"), and reviewed, as
+  `scripts/check_pr.py` reads it from the text. That check lets a draft pass, so merge only once the
+  run that the ready mark starts is green and its last line says "ready". Its "Not run" opening is
+  not used here: the owner has exempted nothing.
 
 Implementation goes through the shared agents, by their manual,
 [`.claude/agents/CLAUDE.md`](.claude/agents/CLAUDE.md). What that manual leaves to a project, and
