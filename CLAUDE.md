@@ -54,6 +54,10 @@ not repeated here.
   [`changes.md`](https://github.com/Atomtomate/constellate/blob/main/docs/design/changes.md), and the
   owner decides (2026-12-27).
 - This repository holds code, and few documents (the owner, 2026-12-27).
+- The first piece is two small apps that talk over a real broker, one of which misses changes and
+  catches up. They stay under `examples/`, with short documentation that a later session can learn
+  from (the owner, 2026-12-27).
+- Every session here has the shared agents attached, without asking again (the owner, 2026-12-27).
 
 ## Where things are
 
