@@ -69,6 +69,7 @@ not repeated here.
 |---|---|
 | `ROLE.md` | What this project holds, and what it leaves to the others. |
 | `importer/` | `Importer`, the contract between whatever brings things in from a source and the app that uses it. |
+| `examples/` | Two small apps over a real broker, one of which catches up: [`examples/README.md`](examples/README.md). |
 | `scripts/` | The checks, and what makes a checkout ready: [`scripts/README.md`](scripts/README.md). |
 | `docs/friction/` | One note per time the way of working failed an agent. |
 | `.claude/agents/` | The shared agents, a submodule. Changed in `Atomtomate/agents`, never here. |
