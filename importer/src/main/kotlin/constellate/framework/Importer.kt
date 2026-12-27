@@ -2,8 +2,6 @@ package constellate.framework
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 
 /** What came of asking a source for one thing. */
 sealed interface Reading<out Item> {
@@ -29,8 +27,6 @@ data class Imported<out Key, out Item>(val key: Key, val reading: Reading<Item>)
  * An importer of a larger thing can call [read] of the importers of its parts.
  */
 abstract class Importer<Key, Item> {
-    private val running = Mutex()
-
     /** Asks the source for one thing with all its parts, and stores nothing. May throw. */
     abstract suspend fun read(key: Key): Reading<Item>
 
@@ -39,13 +35,11 @@ abstract class Importer<Key, Item> {
      * once the collector is done, so nothing is stored while the source is asked.
      *
      * A read that throws is [Reading.Failed] and the run goes on; a collector that throws ends it.
-     * To resume, run again with the keys that were not stored. A second run of the same importer
-     * waits for the first.
+     * To resume, run again with the keys that were not stored. Two runs at once do not know of each
+     * other; an app that must not have them starts them one after the other.
      */
     fun run(keys: Set<Key>): Flow<Imported<Key, Item>> = flow {
-        running.withLock {
-            for (key in keys) emit(Imported(key, readOrFailure(key)))
-        }
+        for (key in keys) emit(Imported(key, readOrFailure(key)))
     }
 
     private suspend fun readOrFailure(key: Key): Reading<Item> =

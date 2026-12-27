@@ -6,7 +6,8 @@ plan fills it; an agent that needs it reports that instead of inventing an answe
 
 ## File ownership
 
-No specialist: the framework has no routes, tables or screens, so the session writes its code too.
+Not yet: so far the session has written the code itself. `scripts/`, `.githooks/`, `.github/`, the
+documents and this file belong to the session, never to a specialist.
 
 ## The contract, and the order
 
@@ -14,8 +15,7 @@ Not yet. The format of a message spec is open in the shared design, and the spec
 
 ## The architecture standard
 
-One Gradle module per part, so that an app takes in only what it uses. No module knows an app, or how
-an app stores its data.
+Not yet. Until the owner has settled one, read the imports.
 
 ## Where direction and the record live
 

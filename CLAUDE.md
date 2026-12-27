@@ -64,7 +64,7 @@ not repeated here.
 | Path | What |
 |---|---|
 | `ROLE.md` | What this project holds, and what it leaves to the others. |
-| `importer/` | `Importer`, the base of whatever brings things in from a source. One Gradle module per part of the framework, all built by `./gradlew test`. |
+| `importer/` | `Importer`, the base of whatever brings things in from a source. `./gradlew test` builds and tests it. |
 | `scripts/` | The checks, and what makes a checkout ready: [`scripts/README.md`](scripts/README.md). |
 | `docs/friction/` | One note per time the way of working failed an agent. |
 | `.claude/agents/` | The shared agents, a submodule. Changed in `Atomtomate/agents`, never here. |
