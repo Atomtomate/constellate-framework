@@ -6,6 +6,7 @@ group = "constellate.framework"
 
 kotlin {
     jvmToolchain(21)
+    explicitApi()
 }
 
 dependencies {

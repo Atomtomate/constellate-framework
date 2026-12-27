@@ -36,9 +36,8 @@ class ExamplesTest {
     private var server: Process? = null
 
     private fun startBroker() {
-        val started = ProcessBuilder(
-            "nats-server", "-js", "-a", "127.0.0.1", "-p", "$port", "-sd", "$folder/nats",
-        ).redirectErrorStream(true).start()
+        val command = "nats-server -js -a 127.0.0.1 -p $port -sd".split(' ') + "$folder/nats"
+        val started = ProcessBuilder(command).redirectErrorStream(true).start()
         server = started
         check(started.inputReader().lineSequence().any { "Server is ready" in it })
     }
@@ -154,10 +153,9 @@ class ExamplesTest {
     fun `people announces its input even when that ends at once`() = runBlocking {
         startBroker()
         val java = "${System.getProperty("java.home")}/bin/java"
-        val people = ProcessBuilder(
-            java, "-cp", System.getProperty("java.class.path"),
-            "examples.people.PeopleKt", "$folder/people.db",
-        )
+        val classes = System.getProperty("java.class.path")
+        val people =
+            ProcessBuilder(java, "-cp", classes, "examples.people.PeopleKt", "$folder/people.db")
         people.environment()["NATS_URL"] = broker
         val running = people.redirectError(ProcessBuilder.Redirect.INHERIT).start()
         try {

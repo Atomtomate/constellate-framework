@@ -84,9 +84,16 @@ None yet.
 `python scripts/gates.py` runs the checks of `record.yml`; the commit hook runs it too. Each script's
 job is in [`scripts/README.md`](../scripts/README.md).
 
-The code is Kotlin on a JDK 21. `./gradlew build` builds and tests it, and needs a
-`nats-server` ([how](../examples/README.md#run-it)). It is not in `gates.py`, so that a commit does
-not wait for it; `framework.yml` runs it on GitHub.
+The code is Kotlin on a JDK 21. `./gradlew build` builds, tests and checks it (compiler warnings,
+ktlint, detekt), and needs a `nats-server` ([how](../examples/README.md#run-it)).
+`./gradlew ktlintFormat` repairs the layout. The build is not in `gates.py`, so that a commit does not
+wait for it; `framework.yml` runs it on GitHub.
+
+Where this project departs from the agents' [`kotlin.md`](agents/coding/kotlin.md):
+
+- The wait for a broker that is away has no last try, since an app runs without one. Every other
+  failure still fails at once.
+- The tests start `nats-server` themselves instead of through Testcontainers, which needs Docker.
 
 ## The running stack, and walking the product
 

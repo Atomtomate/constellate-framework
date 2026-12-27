@@ -49,7 +49,8 @@ private suspend fun sendAll(store: PeopleStore, connection: Connection) {
     )
     var sent = stream.streamState.lastSequence
     if (sent > 0) {
-        val theirs = Json.decodeFromString<Change>(String(streams.getMessage(STREAM, sent).data!!))
+        val newest = checkNotNull(streams.getMessage(STREAM, sent).data) { "Change $sent is empty" }
+        val theirs = Json.decodeFromString<Change>(String(newest))
         val ours = store.changesAfter(sent - 1).firstOrNull()
         check(theirs == ours) { "The broker's change $sent is $theirs, and here it is $ours" }
     }

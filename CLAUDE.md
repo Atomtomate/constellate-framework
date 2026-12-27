@@ -78,5 +78,6 @@ not repeated here.
 
 ## Style
 
-How code is written is the agents' [`coding.md`](.claude/agents/coding/coding.md). Lines wrap at 100
+How code is written is the agents' [`coding.md`](.claude/agents/coding/coding.md), and
+[`kotlin.md`](.claude/agents/coding/kotlin.md) for Kotlin. Lines wrap at 100
 columns.
