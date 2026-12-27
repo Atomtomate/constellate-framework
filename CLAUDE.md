@@ -59,7 +59,6 @@ not repeated here.
   after them (the owner, 2026-12-27).
 - The importer interface is a design in work: the first real importers will change it, and each
   change goes to the owner (the owner, 2026-12-27).
-- An app takes the framework in as a submodule pinned to a commit (the owner, 2026-12-27).
 - Every session here has the shared agents attached, without asking again (the owner, 2026-12-27).
 
 ## Where things are
