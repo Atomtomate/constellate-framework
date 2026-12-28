@@ -144,7 +144,7 @@ class AppointmentsTest {
                 agenda.waitFor("a" to "Dentist", "b" to title)
             }
         }
-        val before = messages()
+        assertEquals(4, messages())
 
         restoreBroker(folder / "copy")
         app.save("c", "Walk")
@@ -155,9 +155,33 @@ class AppointmentsTest {
             val other = AgendaStore(folder / "other.db")
             during({ follow(other, broker) }) { other.waitFor(*all) }
         }
-        assertEquals(before, messages())
+        // Of the four appointments, the three that the older copy lacks were sent.
+        assertEquals(4, messages())
 
         during({ follow(agenda, broker) }) { agenda.waitFor(*all) }
+    }
+
+    @Test
+    fun `apps that run while the broker goes back repair it`() = runBlocking {
+        startBroker()
+        val app = AppointmentStore(folder / "app.db")
+        val agenda = AgendaStore(folder / "agenda.db")
+        app.save("a", "Dentist")
+        during({ announce(app, broker) }, { follow(agenda, broker) }) {
+            agenda.waitFor("a" to "Dentist")
+            stopBroker()
+            (folder / "nats").toFile().copyRecursively((folder / "copy").toFile())
+            startBroker()
+            app.save("a", "Dentist, moved")
+            agenda.waitFor("a" to "Dentist, moved")
+
+            restoreBroker(folder / "copy")
+            val other = AgendaStore(folder / "other.db")
+            during({ follow(other, broker) }) { other.waitFor("a" to "Dentist, moved") }
+            // The agenda that kept running held the right title all along, or holds it again.
+            app.save("b", "Choir")
+            agenda.waitFor("a" to "Dentist, moved", "b" to "Choir")
+        }
     }
 
     @Test

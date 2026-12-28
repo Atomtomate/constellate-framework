@@ -91,9 +91,9 @@ wait for it; `framework.yml` runs it on GitHub.
 
 Where this project departs from the agents' [`kotlin.md`](agents/coding/kotlin.md):
 
-- The guide lets only a kept connection be retried without end. The examples also wait so for a
-  stream nobody made yet (10059) and after another sender was faster (10071). Every other failure
-  still fails at once.
+- The guide lets only a kept connection be retried without end. The examples also retry so when nobody
+  made the stream yet (10059), when it was replaced (409), and when another sender was faster
+  (10071). Every other failure fails at once.
 - The tests start `nats-server` themselves instead of through Testcontainers, which needs Docker.
 
 ## The running stack, and walking the product

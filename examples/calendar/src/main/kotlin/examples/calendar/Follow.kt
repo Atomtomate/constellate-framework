@@ -25,7 +25,7 @@ private data class Message(val number: Long, val name: String, val birthday: Str
 suspend fun follow(store: CalendarStore, broker: String): Unit =
     stayConnected(broker) { readAll(store, it) }
 
-/** Reads until the connection is lost. */
+/** Ends only by an exception. */
 private suspend fun readAll(store: CalendarStore, connection: Connection) {
     val reader = connection.getStreamContext(STREAM).createOrderedConsumer(
         OrderedConsumerConfiguration()
@@ -33,8 +33,7 @@ private suspend fun readAll(store: CalendarStore, connection: Connection) {
             .startSequence(store.lastRead() + 1),
     )
     reader.iterate().use { messages ->
-        // A reader that lived through a lost connection stays silent long after the broker is back.
-        while (connection.status == Connection.Status.CONNECTED) {
+        while (true) {
             val message = runInterruptible { messages.nextMessage(1000) } ?: continue
             val change = json.decodeFromString<Message>(String(message.data))
             val place = message.metaData().streamSequence()

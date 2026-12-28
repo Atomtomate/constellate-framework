@@ -54,7 +54,9 @@ class AgendaStore(file: Path) {
     private fun ResultSet.toEntries(): Map<String, Entry> = buildMap {
         while (next()) {
             val id: String = getString(1)
-            put(id, Entry(getString(2), getString(3)))
+            val title: String = getString(2)
+            val day: String = getString(3)
+            put(id, Entry(title, day))
         }
     }
 }

@@ -1,45 +1,52 @@
 package examples.connection
 
 import io.nats.client.Connection
+import io.nats.client.ConnectionListener
 import io.nats.client.JetStreamApiException
 import io.nats.client.JetStreamStatusCheckedException
 import io.nats.client.Nats
 import io.nats.client.Options
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.measureTime
 
 private const val NO_SUCH_STREAM = 10059
 private const val NOT_THE_NEXT_NUMBER = 10071
 
+private val SHORTEST_WAIT = 100.milliseconds
+private val LONGEST_WAIT = 30.seconds
+
 /**
- * Lets [talk] use a connection to [broker], and a new one each time it is lost, for as long as it
- * runs. Waits for a broker that is away, for a stream nobody made yet, and after another sender was
- * faster. Every other failure of [talk] is thrown.
+ * Lets [talk] use a connection to [broker], and starts it anew with a new one each time the
+ * connection is lost, for as long as it runs. It also starts over when nobody made the stream yet,
+ * when the stream was replaced, and when another sender was faster. Every other failure of [talk]
+ * is thrown.
  */
 suspend fun stayConnected(broker: String, talk: suspend (Connection) -> Unit): Unit =
     withContext(Dispatchers.IO) {
-        // By default the client gives up after a while. Publishing then fails with an
-        // IllegalStateException, which is not taken for a broker that is away.
-        val options = Options.builder().server(broker).maxReconnects(-1).build()
-        var wait = 1.seconds
+        var wait = SHORTEST_WAIT
         while (true) {
-            val reached = talkUntilLost(options, talk)
-            wait = if (reached) 1.seconds else minOf(wait * 2, 30.seconds)
+            val lasted = measureTime { talkUntilLost(broker, talk) }
+            wait = nextWait(wait, lasted)
             delay(wait)
         }
     }
 
-/** Whether the broker was there at all. */
-private suspend fun talkUntilLost(options: Options, talk: suspend (Connection) -> Unit): Boolean {
-    var reached = false
+/** Twice the last [wait], up to a limit, or the shortest again after a connection that [lasted]. */
+internal fun nextWait(wait: Duration, lasted: Duration): Duration =
+    if (lasted > LONGEST_WAIT) SHORTEST_WAIT else minOf(wait * 2, LONGEST_WAIT)
+
+private suspend fun talkUntilLost(broker: String, talk: suspend (Connection) -> Unit) {
     try {
-        Nats.connect(options).use {
-            reached = true
-            talk(it)
-        }
+        talkOnce(broker, talk)
     } catch (away: IOException) {
         System.err.println("Waits for the broker: $away")
     } catch (replaced: JetStreamStatusCheckedException) {
@@ -48,5 +55,25 @@ private suspend fun talkUntilLost(options: Options, talk: suspend (Connection) -
         if (refused.apiErrorCode !in setOf(NO_SUCH_STREAM, NOT_THE_NEXT_NUMBER)) throw refused
         System.err.println("Tries again after a refusal: $refused")
     }
-    return reached
+}
+
+private suspend fun talkOnce(broker: String, talk: suspend (Connection) -> Unit) {
+    // The client reconnects by itself and tells nobody. But the broker may come back with older
+    // data, so the first loss ends this connection.
+    val lost = CompletableDeferred<Unit>()
+    val listener = ConnectionListener { _, event ->
+        if (event == ConnectionListener.Events.DISCONNECTED) lost.complete(Unit)
+    }
+    // With a limit, publishing after the last try fails with an IllegalStateException, which is not
+    // taken for a lost connection.
+    val options = Options.builder().server(broker).maxReconnects(-1).connectionListener(listener)
+    Nats.connect(options.build()).use { connection ->
+        coroutineScope {
+            launch {
+                lost.await()
+                throw IOException("The connection was lost")
+            }
+            talk(connection)
+        }
+    }
 }

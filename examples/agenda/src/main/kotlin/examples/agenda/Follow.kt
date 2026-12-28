@@ -16,14 +16,13 @@ private val json = Json { ignoreUnknownKeys = true }
 suspend fun follow(store: AgendaStore, broker: String): Unit =
     stayConnected(broker) { readAll(store, it) }
 
-/** Reads the newest state of everything, then each new one, until the connection is lost. */
+/** Reads the newest state of everything, then each new one. Ends only by an exception. */
 private suspend fun readAll(store: AgendaStore, connection: Connection) {
     // Nothing is saved about how far it read: after a restored backup that could be wrong.
     val newest = OrderedConsumerConfiguration().deliverPolicy(DeliverPolicy.LastPerSubject)
     val reader = connection.getStreamContext(STREAM).createOrderedConsumer(newest)
     reader.iterate().use { messages ->
-        // A reader that lived through a lost connection stays silent long after the broker is back.
-        while (connection.status == Connection.Status.CONNECTED) {
+        while (true) {
             val message = runInterruptible { messages.nextMessage(1000) } ?: continue
             store.save(message.subject.substringAfter('.'), message.entry())
         }

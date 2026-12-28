@@ -15,7 +15,7 @@ step.
 
 `people` keeps names and birthdays and announces each change. `calendar` shows the birthdays, and
 catches up on what it missed. Each runs alone, and neither compiles against the other: they share
-only the message below. It is a trial for the shared design's
+the message below, and `connection`. It is a trial for the shared design's
 [exchange](https://github.com/Atomtomate/constellate/blob/main/docs/design/exchange.md): copy from
 it, but do not depend on it.
 
@@ -77,6 +77,9 @@ What the trial found:
   other.
 - Not healed: a thing that the restored app and the broker both lost stays with the readers. An app
   whose file is replaced while it runs has to be restarted.
+- The client reconnects by itself. An app that did not start over then would not compare, and a
+  broker restored while it runs would stay old. So each lost connection is a new start.
+- A stream replaced while the broker keeps running is noticed by the app only at its next change.
 - 10,000 things are read in about 0.1 seconds. Far more would need another way.
 
 ## Run the first pair

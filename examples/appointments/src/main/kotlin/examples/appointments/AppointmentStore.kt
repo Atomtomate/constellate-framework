@@ -71,7 +71,8 @@ class AppointmentStore(file: Path) {
     private fun ResultSet.toChanges(): List<Change> = buildList {
         while (next()) {
             val title: String? = getString(3)
-            val appointment = title?.let { Appointment(it, getString(4)) }
+            val day: String? = getString(4)
+            val appointment = if (title == null || day == null) null else Appointment(title, day)
             add(Change(getString(1), getLong(2), appointment))
         }
     }
