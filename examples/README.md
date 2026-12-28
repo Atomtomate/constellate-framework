@@ -77,8 +77,7 @@ What the trial found:
   other.
 - Not healed: a thing that the restored app and the broker both lost stays with the readers. An app
   whose file is replaced while it runs has to be restarted.
-- The client reconnects by itself. An app that did not start over then would not compare, and a
-  broker restored while it runs would stay old. So each lost connection is a new start.
+- Each lost connection has to be a new start, though the client reconnects by itself.
 - A stream replaced while the broker keeps running is noticed by the app only at its next change.
 - 10,000 things are read in about 0.1 seconds. Far more would need another way.
 

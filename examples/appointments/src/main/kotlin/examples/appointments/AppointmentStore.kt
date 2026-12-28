@@ -24,7 +24,8 @@ class AppointmentStore(file: Path) {
         // A deleted appointment keeps its row, so that its deletion can still be announced.
         val tables = """
             create table if not exists appointment (
-                id text primary key, number integer not null, title text, day text
+                id text primary key, number integer not null, title text, day text,
+                check ((title is null) = (day is null))
             );
             create table if not exists last_number (number integer not null);
             insert into last_number select 0 where not exists (select * from last_number);
@@ -70,10 +71,11 @@ class AppointmentStore(file: Path) {
 
     private fun ResultSet.toChanges(): List<Change> = buildList {
         while (next()) {
+            val id: String = getString(1)
             val title: String? = getString(3)
             val day: String? = getString(4)
-            val appointment = if (title == null || day == null) null else Appointment(title, day)
-            add(Change(getString(1), getLong(2), appointment))
+            val appointment = title?.let { Appointment(it, checkNotNull(day)) }
+            add(Change(id, getLong(2), appointment))
         }
     }
 

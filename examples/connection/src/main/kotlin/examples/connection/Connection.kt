@@ -67,13 +67,11 @@ private suspend fun talkOnce(broker: String, talk: suspend (Connection) -> Unit)
     // With a limit, publishing after the last try fails with an IllegalStateException, which is not
     // taken for a lost connection.
     val options = Options.builder().server(broker).maxReconnects(-1).connectionListener(listener)
-    Nats.connect(options.build()).use { connection ->
-        coroutineScope {
-            launch {
-                lost.await()
-                throw IOException("The connection was lost")
-            }
-            talk(connection)
+    coroutineScope {
+        launch {
+            lost.await()
+            throw IOException("The connection was lost")
         }
+        Nats.connect(options.build()).use { talk(it) }
     }
 }
