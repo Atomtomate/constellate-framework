@@ -85,14 +85,14 @@ None yet.
 job is in [`scripts/README.md`](../scripts/README.md).
 
 The code is Kotlin on a JDK 21. `./gradlew build` builds, tests and checks it (compiler warnings,
-ktlint, detekt), and needs a `nats-server` ([how](../examples/README.md#run-it)).
+ktlint, detekt), and needs a `nats-server` ([how](../examples/README.md#run-the-first-pair)).
 `./gradlew ktlintFormat` repairs the layout. The build is not in `gates.py`, so that a commit does not
 wait for it; `framework.yml` runs it on GitHub.
 
 Where this project departs from the agents' [`kotlin.md`](agents/coding/kotlin.md):
 
-- An app runs without a broker, so three waits have no last try: for a broker that is away, for a
-  stream nobody made yet (10059), and after another sender was faster (10071). Every other failure
+- The guide lets only a kept connection be retried without end. The examples also wait so for a
+  stream nobody made yet (10059) and after another sender was faster (10071). Every other failure
   still fails at once.
 - The tests start `nats-server` themselves instead of through Testcontainers, which needs Docker.
 

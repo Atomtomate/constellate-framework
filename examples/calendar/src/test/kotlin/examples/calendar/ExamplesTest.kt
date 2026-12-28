@@ -138,6 +138,20 @@ class ExamplesTest {
     }
 
     @Test
+    fun `a calendar goes on when the stream is made anew`() = runBlocking {
+        startBroker()
+        val calendar = CalendarStore(folder / "calendar.db")
+        val people = PeopleStore(folder / "people.db")
+        people.setBirthday("Ada", MAY)
+        during({ announce(people, broker) }, { follow(calendar, broker) }) {
+            calendar.waitFor("Ada" to MAY)
+            Nats.connect(broker).use { it.jetStreamManagement().deleteStream("PEOPLE") }
+            people.setBirthday("Ada", JUNE)
+            calendar.waitFor("Ada" to JUNE)
+        }
+    }
+
+    @Test
     fun `an older copy of People's file is noticed and not announced`() = runBlocking {
         startBroker()
         val calendar = CalendarStore(folder / "calendar.db")

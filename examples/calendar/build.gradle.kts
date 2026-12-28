@@ -14,7 +14,7 @@ application {
 
 dependencies {
     implementation(libs.coroutines.core)
-    implementation(libs.jnats)
+    implementation(project(":examples:connection"))
     implementation(libs.serialization.json)
     implementation(libs.sqlite)
 

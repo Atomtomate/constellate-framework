@@ -1,6 +1,9 @@
 rootProject.name = "constellate-framework"
 
-include("importer", "examples:people", "examples:calendar")
+include("importer")
+include("examples:connection")
+include("examples:people", "examples:calendar")
+include("examples:appointments", "examples:agenda")
 
 dependencyResolutionManagement {
     repositories {

@@ -56,6 +56,9 @@ not repeated here.
   from (the owner, 2026-12-27).
 - In them, the app that announces changes keeps its own numbered list of them, so that a crash before
   the announcement loses nothing (the owner, 2026-12-27).
+- A second pair tries the other way: an app that keeps only the newest state of each thing. It
+  compares with the broker at each connection and sends what differs, deletions included. After a
+  restored backup of the app, its older data wins at once (the owner, 2026-12-28).
 - The importer interface comes before those two apps, since Music builds its artist, album and song
   importers on it. The owner reviews each before the next, and how the data is stored is designed
   after them (the owner, 2026-12-27).
@@ -69,7 +72,7 @@ not repeated here.
 |---|---|
 | `ROLE.md` | What this project holds, and what it leaves to the others. |
 | `importer/` | `Importer`, the contract between whatever brings things in from a source and the app that uses it. |
-| `examples/` | Two small apps over a real broker, one of which catches up: [`examples/README.md`](examples/README.md). |
+| `examples/` | Two pairs of small apps over a real broker, one for each way to announce changes: [`examples/README.md`](examples/README.md). |
 | `scripts/` | The checks, and what makes a checkout ready: [`scripts/README.md`](scripts/README.md). |
 | `docs/friction/` | One note per time the way of working failed an agent. |
 | `.claude/agents/` | The shared agents, a submodule. Changed in `Atomtomate/agents`, never here. |

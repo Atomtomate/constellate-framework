@@ -19,7 +19,7 @@ tasks.named<JavaExec>("run") {
 dependencies {
     // `api`: the store hands out a StateFlow.
     api(libs.coroutines.core)
-    implementation(libs.jnats)
+    implementation(project(":examples:connection"))
     implementation(libs.serialization.json)
     implementation(libs.sqlite)
 }
