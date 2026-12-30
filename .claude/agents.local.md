@@ -6,8 +6,9 @@ plan fills it; an agent that needs it reports that instead of inventing an answe
 
 ## File ownership
 
-Not yet: so far the session has written the code itself. `scripts/`, `.githooks/`, `.github/`, the
-documents and this file belong to the session, never to a specialist.
+The session writes small pieces itself, code included; the modes below say what is small. Which
+specialist owns which files is settled in the plan of the first large piece. `scripts/`, `.githooks/`,
+`.github/`, the documents and this file belong to the session, never to a specialist.
 
 ## The contract, and the order
 
@@ -63,11 +64,11 @@ with what was done about it under **Review** in the pull request's text.
 
 | Mode | When | Plan | Who builds |
 |------|------|------|-----------|
-| small | the manual's **tiny** bar | a paragraph | the specialist that owns the files, or the session where none does |
+| small | the manual's **tiny** bar | a paragraph | the session |
 | large | everything else | one short plan with its size and test time, which the owner says yes to and `pr-review` reads before code | the specialists |
 
-Session size: one session per pull request, the coordinator aside; `autoCompactWindow` is set in
-`.claude/settings.json`.
+Session size: one session per pull request, the coordinator aside. `.claude/settings.json` sets
+`autoCompactWindow`, and the model a session starts with unless another is chosen for it, which wins.
 
 ## Invariants the reviewer enforces
 
