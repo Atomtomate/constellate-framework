@@ -61,6 +61,9 @@ not repeated here.
   after them (the owner, 2026-12-27).
 - The importer interface is a design in work: the first real importers will change it, and each
   change goes to the owner (the owner, 2026-12-27).
+- Fetching only what is new since the last import is not part of the interface. One app needs it and
+  keeps it, since it works through addresses that `import` accepts. A second app that needs it is the
+  reason to look again (the owner, 2026-12-30).
 - Every session here has the shared agents attached, without asking again (the owner, 2026-12-27).
 
 ## Where things are
