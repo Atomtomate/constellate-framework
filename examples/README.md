@@ -63,21 +63,19 @@ Each appointment has a subject of its own, `appointment.<id>`. The message is it
 
 - `appointments` compares, then sends: at each connection it reads the newest message of everything
   and sends what differs from its own file (`Difference.kt`). Then it sends each new change.
-- `agenda` reads the newest message of everything at each connection, and saves no position. A saved
-  position is wrong without notice once the broker is restored from an older copy.
+- `agenda` reads the newest message of everything at each connection, and saves no position
+  (`Follow.kt`).
 
 What the trial found:
 
 - A restored app's older data wins at once, and what was newer stays only in the broker's older
   messages. How many things differed is in the app's log.
-- Deletions have to be kept, as a row without content and as an empty message. Otherwise a reader
-  that was off never hears of them.
-- An app whose file is empty stops announcing, since it would delete everybody's copies. A wrong
-  file that is not empty is not noticed: two copies of one app on different files overwrite each
-  other.
+- Deletions have to be kept, as a row without content and as an empty message.
+- An app whose file is empty stops announcing (`Difference.kt`). A wrong file that is not empty is not
+  noticed: two copies of one app on different files overwrite each other.
 - Not healed: a thing that the restored app and the broker both lost stays with the readers. An app
   whose file is replaced while it runs has to be restarted.
-- Each lost connection has to be a new start, though the client reconnects by itself.
+- Each lost connection has to be a new start (`Connection.kt`).
 - A stream replaced while the broker keeps running is noticed by the app only at its next change.
 - NATS's key-value store would do as well: it passed the same tests with about as much code. It keeps
   at most 64 versions of a thing, though, and the shared design leans towards keeping every message.

@@ -203,6 +203,20 @@ class AppointmentsTest {
     }
 
     @Test
+    fun `an id that does not fit into a subject is refused, and stops nothing`() = runBlocking {
+        startBroker()
+        val app = AppointmentStore(folder / "app.db")
+        val agenda = AgendaStore(folder / "agenda.db")
+        during({ announce(app, broker) }, { follow(agenda, broker) }) {
+            for (id in listOf("", "dentist.2030", "a b", "*", ">")) {
+                assertFailsWith<IllegalArgumentException> { app.save(id, "Dentist") }
+            }
+            app.save("b", "Choir")
+            agenda.waitFor("b" to "Choir")
+        }
+    }
+
+    @Test
     fun `an empty file deletes nothing`() = runBlocking {
         startBroker()
         val app = AppointmentStore(folder / "app.db")

@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.Serializable
 import java.nio.file.Path
 import java.sql.DriverManager
+import java.sql.PreparedStatement
 import java.sql.ResultSet
 
 /** What Agenda reads of an appointment's message. */
@@ -36,13 +37,15 @@ class AgendaStore(file: Path) {
             }
         DriverManager.getConnection(url).use { connection ->
             connection.prepareStatement(sql).use { statement ->
-                val values = listOfNotNull(id, entry?.title, entry?.day)
-                values.forEachIndexed { i, value -> statement.setString(i + 1, value) }
+                statement.bind(listOfNotNull(id, entry?.title, entry?.day))
                 statement.executeUpdate()
             }
         }
         entries.value = readEntries()
     }
+
+    private fun PreparedStatement.bind(values: List<String>) =
+        values.forEachIndexed { i, value -> setString(i + 1, value) }
 
     private fun readEntries(): Map<String, Entry> =
         DriverManager.getConnection(url).use { connection ->

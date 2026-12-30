@@ -2,8 +2,11 @@ package examples.connection
 
 import io.nats.client.Connection
 import io.nats.client.ConnectionListener
+import io.nats.client.IterableConsumer
 import io.nats.client.JetStreamApiException
 import io.nats.client.JetStreamStatusCheckedException
+import io.nats.client.JetStreamStatusException
+import io.nats.client.Message
 import io.nats.client.Nats
 import io.nats.client.Options
 import kotlinx.coroutines.CompletableDeferred
@@ -11,13 +14,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
-import kotlin.time.measureTime
+import kotlin.time.TimeSource
 
+private const val CONSUMER_DELETED = 409
 private const val NO_SUCH_STREAM = 10059
 private const val NOT_THE_NEXT_NUMBER = 10071
 
@@ -34,11 +39,16 @@ suspend fun stayConnected(broker: String, talk: suspend (Connection) -> Unit): U
     withContext(Dispatchers.IO) {
         var wait = SHORTEST_WAIT
         while (true) {
-            val lasted = measureTime { talkUntilLost(broker, talk) }
-            wait = nextWait(wait, lasted)
+            val started = TimeSource.Monotonic.markNow()
+            talkUntilLost(broker, talk)
+            wait = nextWait(wait, started.elapsedNow())
             delay(wait)
         }
     }
+
+/** The next message, or null when none comes within [timeout]. */
+suspend fun IterableConsumer.next(timeout: Duration): Message? =
+    runInterruptible { nextMessage(timeout.inWholeMilliseconds) }
 
 /** Twice the last [wait], up to a limit, or the shortest again after a connection that [lasted]. */
 internal fun nextWait(wait: Duration, lasted: Duration): Duration =
@@ -48,8 +58,11 @@ private suspend fun talkUntilLost(broker: String, talk: suspend (Connection) -> 
     try {
         talkOnce(broker, talk)
     } catch (away: IOException) {
-        System.err.println("Waits for the broker: $away")
+        // Also a message that no stream takes: the next start makes the stream again.
+        System.err.println("Lost the broker or the stream, and tries again: $away")
     } catch (replaced: JetStreamStatusCheckedException) {
+        val status = (replaced.cause as? JetStreamStatusException)?.status
+        if (status?.code != CONSUMER_DELETED) throw replaced
         System.err.println("Starts over, since the stream was replaced: $replaced")
     } catch (refused: JetStreamApiException) {
         if (refused.apiErrorCode !in setOf(NO_SUCH_STREAM, NOT_THE_NEXT_NUMBER)) throw refused

@@ -39,8 +39,19 @@ class AppointmentStore(file: Path) {
     val lastNumber: StateFlow<Long>
         field = MutableStateFlow(readLastNumber())
 
-    /** Saves the appointment under the next number, or its deletion when it is null. */
+    /**
+     * Saves the appointment under the next number, or its deletion when it is null. The [id] is one
+     * part of a subject: not empty, and without spaces, dots, `*` and `>`.
+     */
     suspend fun save(id: String, appointment: Appointment?) = withContext(Dispatchers.IO) {
+        require(id.isNotEmpty() && id.none { it.isWhitespace() || it in ".*>" }) {
+            "Not a possible id: '$id'"
+        }
+        write(id, appointment)
+        lastNumber.value = readLastNumber()
+    }
+
+    private fun write(id: String, appointment: Appointment?) {
         val row = "insert or replace into appointment select ?, number, ?, ? from last_number"
         DriverManager.getConnection(url).use { connection ->
             connection.autoCommit = false
@@ -55,7 +66,6 @@ class AppointmentStore(file: Path) {
             }
             connection.commit()
         }
-        lastNumber.value = readLastNumber()
     }
 
     /** What changed after [number], in the order of the last changes. */

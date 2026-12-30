@@ -1,12 +1,13 @@
 package examples.agenda
 
+import examples.connection.next
 import examples.connection.stayConnected
 import io.nats.client.Connection
 import io.nats.client.Message
 import io.nats.client.api.DeliverPolicy
 import io.nats.client.api.OrderedConsumerConfiguration
-import kotlinx.coroutines.runInterruptible
 import kotlinx.serialization.json.Json
+import kotlin.time.Duration.Companion.seconds
 
 private const val STREAM = "APPOINTMENTS"
 
@@ -23,7 +24,7 @@ private suspend fun readAll(store: AgendaStore, connection: Connection) {
     val reader = connection.getStreamContext(STREAM).createOrderedConsumer(newest)
     reader.iterate().use { messages ->
         while (true) {
-            val message = runInterruptible { messages.nextMessage(1000) } ?: continue
+            val message = messages.next(1.seconds) ?: continue
             store.save(message.subject.substringAfter('.'), message.entry())
         }
     }

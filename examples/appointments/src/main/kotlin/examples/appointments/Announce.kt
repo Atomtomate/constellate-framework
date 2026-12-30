@@ -1,5 +1,6 @@
 package examples.appointments
 
+import examples.connection.next
 import examples.connection.stayConnected
 import io.nats.client.Connection
 import io.nats.client.Message
@@ -7,9 +8,9 @@ import io.nats.client.PublishOptions
 import io.nats.client.api.DeliverPolicy
 import io.nats.client.api.OrderedConsumerConfiguration
 import io.nats.client.api.StreamConfiguration
-import kotlinx.coroutines.runInterruptible
 import kotlinx.serialization.json.Json
 import java.io.IOException
+import kotlin.time.Duration.Companion.seconds
 
 private const val STREAM = "APPOINTMENTS"
 private const val SUBJECT = "appointment."
@@ -63,7 +64,7 @@ private suspend fun newestMessages(connection: Connection): Map<String, Appointm
     val found = mutableMapOf<String, Appointment?>()
     reader.iterate().use { messages ->
         do {
-            val message = runInterruptible { messages.nextMessage(5000) }
+            val message = messages.next(5.seconds)
                 ?: throw IOException("The broker stopped sending")
             found[message.subject.removePrefix(SUBJECT)] = message.appointment()
         } while (message.metaData().pendingCount() > 0)

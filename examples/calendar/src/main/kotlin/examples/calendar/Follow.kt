@@ -1,13 +1,14 @@
 package examples.calendar
 
+import examples.connection.next
 import examples.connection.stayConnected
 import io.nats.client.Connection
 import io.nats.client.api.DeliverPolicy
 import io.nats.client.api.OrderedConsumerConfiguration
-import kotlinx.coroutines.runInterruptible
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.time.LocalDate
+import kotlin.time.Duration.Companion.seconds
 
 private const val STREAM = "PEOPLE"
 
@@ -34,7 +35,7 @@ private suspend fun readAll(store: CalendarStore, connection: Connection) {
     )
     reader.iterate().use { messages ->
         while (true) {
-            val message = runInterruptible { messages.nextMessage(1000) } ?: continue
+            val message = messages.next(1.seconds) ?: continue
             val change = json.decodeFromString<Message>(String(message.data))
             val place = message.metaData().streamSequence()
             check(change.number == place) { "Message $place says it is change ${change.number}" }
