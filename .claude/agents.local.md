@@ -6,8 +6,9 @@ plan fills it; an agent that needs it reports that instead of inventing an answe
 
 ## File ownership
 
-Not yet: which specialist owns which files is settled in the plan of the first large piece. `scripts/`, `.githooks/`,
-`.github/`, the documents and this file belong to the session, never to a specialist.
+Not yet: which specialist owns which files is settled in the plan of the first large piece.
+`scripts/`, `.githooks/`, `.github/`, the documents and this file belong to the session, never to a
+specialist.
 
 ## The contract, and the order
 
