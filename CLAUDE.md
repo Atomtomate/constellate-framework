@@ -67,6 +67,9 @@ not repeated here.
 - Fetching only what is new since the last import is not part of the interface. One app needs it and
   keeps it, since it works through addresses that `import` accepts. A second app that needs it is the
   reason to look again (the owner, 2026-12-30).
+- Sessions here start on the model that `.claude/settings.json` names. The session that has a small
+  piece builds it itself, the coordinator included; specialists build the large ones (the owner,
+  2026-12-30).
 - Every session here has the shared agents attached, without asking again (the owner, 2026-12-27).
 
 ## Where things are
