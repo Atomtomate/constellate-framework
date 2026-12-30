@@ -81,7 +81,7 @@ What the trial found:
 - A stream replaced while the broker keeps running is noticed by the app only at its next change.
 - NATS's key-value store would do as well: it passed the same tests with about as much code. It keeps
   at most 64 versions of a thing, though, and the shared design leans towards keeping every message.
-  Its reader also took about 30 seconds, not one, to notice a stream replaced under a running broker.
+  Its reader also took about 30 seconds to notice a stream replaced under a running broker.
 - 10,000 things are read in about 0.1 seconds. Far more would need another way.
 
 ## Run the first pair
