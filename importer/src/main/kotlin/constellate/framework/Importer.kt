@@ -29,8 +29,7 @@ public abstract class Importer<out T : Item> {
 public interface Item {
     /**
      * Its current address at the source, unique across all sources, whichever address led to it.
-     * The source may change it, for example when it merges two entries, so an app that stores items
-     * gives them ids of its own.
+     * The source may change it, for example when it merges two entries.
      */
     public val uri: String
 
